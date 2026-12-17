@@ -1,0 +1,1435 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Anora cake</title>
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Google Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Caveat:wght@700&family=Fredoka:wght@400;600;700&family=Shrikhand&family=Playfair+Display:ital,wght@1,600&display=swap" rel="stylesheet">
+    <!-- Lucide Icons -->
+    <script src="https://unpkg.com/lucide@latest"></script>
+    <!-- Three.js Library & OrbitControls -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/controls/OrbitControls.js"></script>
+
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    colors: {
+                        cakePink: '#fde8ec',
+                        cakeDarkPink: '#ff758f',
+                        cakeRed: '#e63946',
+                        cakeCream: '#fff0f3',
+                        cakeBlue: '#a2d2ff',
+                        cakeYellow: '#ffec99'
+                    },
+                    fontFamily: {
+                        shrikhand: ['Shrikhand', 'cursive'],
+                        fredoka: ['Fredoka', 'sans-serif'],
+                        cursive: ['Caveat', 'cursive'],
+                        serif: ['Playfair Display', 'serif']
+                    }
+                }
+            }
+        }
+    </script>
+
+    <style>
+        /* Checkered Retro Aesthetic Background */
+        body {
+            background-color: #ffe5ec;
+            background-image: 
+                linear-gradient(45deg, #ffc2d1 25%, transparent 25%), 
+                linear-gradient(-45deg, #ffc2d1 25%, transparent 25%), 
+                linear-gradient(45deg, transparent 75%, #ffc2d1 75%), 
+                linear-gradient(-45deg, transparent 75%, #ffc2d1 75%);
+            background-size: 32px 32px;
+            background-position: 0 0, 0 16px, 16px -16px, -16px 0px;
+            font-family: 'Fredoka', sans-serif;
+            user-select: none;
+            overflow-x: hidden;
+        }
+
+        /* Custom Scrollbars */
+        ::-webkit-scrollbar {
+            width: 6px;
+            height: 6px;
+        }
+        ::-webkit-scrollbar-track {
+            background: #ffe5ec;
+        }
+        ::-webkit-scrollbar-thumb {
+            background: #ff758f;
+            border-radius: 999px;
+        }
+
+        /* Retro Card Styling */
+        .retro-card {
+            background: #ffffff;
+            border: 3.5px solid #ff85a1;
+            box-shadow: 6px 6px 0px #ffb3c1;
+            border-radius: 24px;
+        }
+
+        .retro-btn {
+            box-shadow: 4px 4px 0px #c9184a;
+            transition: all 0.12s ease;
+        }
+        .retro-btn:hover {
+            transform: translate(-1px, -1px);
+            box-shadow: 5px 5px 0px #c9184a;
+        }
+        .retro-btn:active {
+            transform: translate(2px, 2px);
+            box-shadow: 1.5px 1.5px 0px #c9184a;
+        }
+
+        #webgl-container {
+            width: 100%;
+            height: 480px;
+            border-radius: 16px;
+            cursor: grab;
+        }
+        #webgl-container:active {
+            cursor: grabbing;
+        }
+
+        /* Character Wrapper */
+        .svg-character-box {
+            width: 175px;
+            height: 205px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            overflow: visible;
+        }
+        .svg-character-box svg {
+            width: 100%;
+            height: 100%;
+            overflow: visible;
+        }
+
+        /* Raise Arm & Wave Animation (Cat raises Left Arm up to wave) */
+        @keyframes raiseLeftArmWave {
+            0%, 100% { transform: rotate(0deg); }
+            18% { transform: rotate(125deg); }
+            34% { transform: rotate(95deg); }
+            50% { transform: rotate(128deg); }
+            66% { transform: rotate(98deg); }
+            82% { transform: rotate(122deg); }
+        }
+
+        /* Raise Arm & Wave Animation (Bunny raises Right Arm up to wave) */
+        @keyframes raiseRightArmWave {
+            0%, 100% { transform: rotate(0deg); }
+            18% { transform: rotate(-125deg); }
+            34% { transform: rotate(-95deg); }
+            50% { transform: rotate(-128deg); }
+            66% { transform: rotate(-98deg); }
+            82% { transform: rotate(-122deg); }
+        }
+
+        .waving-arm-left {
+            animation: raiseLeftArmWave 2.4s ease-in-out infinite;
+        }
+        .waving-arm-right {
+            animation: raiseRightArmWave 2.4s ease-in-out infinite;
+            animation-delay: 0.35s;
+        }
+
+        /* Gentle Body Sway */
+        @keyframes gentleBodyBob {
+            0%, 100% { transform: translateY(0px) rotate(0deg); }
+            50% { transform: translateY(-5px) rotate(1.5deg); }
+        }
+        @keyframes gentleBodyBobAlt {
+            0%, 100% { transform: translateY(0px) rotate(0deg); }
+            50% { transform: translateY(-5px) rotate(-1.5deg); }
+        }
+
+        .mascot-cat-body {
+            transform-origin: bottom center;
+            animation: gentleBodyBob 2.4s ease-in-out infinite;
+        }
+        .mascot-bunny-body {
+            transform-origin: bottom center;
+            animation: gentleBodyBobAlt 2.4s ease-in-out infinite;
+            animation-delay: 0.35s;
+        }
+
+        /* Excited Jump on Click */
+        @keyframes happyJump {
+            0%, 100% { transform: translateY(0) scale(1); }
+            35% { transform: translateY(-16px) scale(1.05); }
+            70% { transform: translateY(-6px) scale(1.02); }
+        }
+        .mascot-jump {
+            animation: happyJump 0.5s ease-out !important;
+        }
+
+        /* Floating Sparkles */
+        @keyframes floatSparkle {
+            0%, 100% { transform: translateY(0px) scale(0.95); opacity: 0.85; }
+            50% { transform: translateY(-7px) scale(1.15); opacity: 1; }
+        }
+        .floating-badge {
+            animation: floatSparkle 2s ease-in-out infinite;
+        }
+    </style>
+</head>
+<body class="min-h-screen text-slate-800">
+
+    <!-- ========================================== -->
+    <!-- PAGE 1: WELCOME / START PAGE               -->
+    <!-- ========================================== -->
+    <section id="welcomePage" class="min-h-screen flex items-center justify-center p-4">
+        <div class="retro-card max-w-2xl w-full p-8 sm:p-10 text-center bg-gradient-to-b from-white via-white to-pink-50 relative overflow-hidden">
+            
+            <!-- Top Badge -->
+            <div class="inline-flex items-center space-x-2 bg-pink-100 border-2 border-pink-300 px-4 py-1 rounded-full mb-4">
+                <i data-lucide="sparkles" class="w-4 h-4 text-pink-500"></i>
+                <span class="font-serif italic font-bold text-pink-600 text-xs sm:text-sm tracking-wide">HANDMADE CUSTOM BAKERY STUDIO</span>
+            </div>
+
+            <!-- Brand Title -->
+            <h1 class="font-shrikhand text-5xl sm:text-6xl text-pink-600 tracking-wide drop-shadow-sm mb-2">
+                Anora Cake
+            </h1>
+            <p class="text-slate-600 font-semibold text-sm sm:text-base mb-6">
+                나만의 특별한 3D 커스텀 케이크를 직접 디자인해 보세요!
+            </p>
+
+            <!-- Characters Showcase (Raising Arms & Waving Hello) -->
+            <div class="flex items-end justify-center gap-4 sm:gap-10 my-4 py-5 px-4 bg-pink-50/70 rounded-3xl border-2 border-dashed border-pink-200">
+                
+                <!-- Cat Chef -->
+                <div onclick="triggerMascotGreet('catBody')" title="클릭해서 인사하기!" class="cursor-pointer flex flex-col items-center relative group">
+                    <span class="bg-white border-2 border-pink-300 text-pink-600 text-xs font-bold px-3 py-1 rounded-full shadow-sm mb-2 group-hover:bg-pink-50 transition-colors">
+                        🍓 달콤한 데코 담당
+                    </span>
+                    <div id="catBody" class="mascot-cat-body relative">
+                        <span class="floating-badge absolute -left-2 top-4 text-lg pointer-events-none select-none">💖</span>
+                        <div id="catSvgContainer" class="svg-character-box"></div>
+                    </div>
+                </div>
+
+                <!-- Bunny Chef -->
+                <div onclick="triggerMascotGreet('bunnyBody')" title="클릭해서 인사하기!" class="cursor-pointer flex flex-col items-center relative group">
+                    <span class="bg-white border-2 border-sky-300 text-sky-600 text-xs font-bold px-3 py-1 rounded-full shadow-sm mb-2 group-hover:bg-sky-50 transition-colors">
+                        🎂 폭신한 시트 담당
+                    </span>
+                    <div id="bunnyBody" class="mascot-bunny-body relative">
+                        <span class="floating-badge absolute -right-2 top-4 text-lg pointer-events-none select-none" style="animation-delay: 0.5s;">✨</span>
+                        <div id="bunnySvgContainer" class="svg-character-box"></div>
+                    </div>
+                </div>
+
+            </div>
+
+            <!-- Start Button -->
+            <div class="mt-8">
+                <button onclick="startCakeStudio()" class="retro-btn bg-pink-500 hover:bg-pink-600 text-white font-bold text-lg sm:text-xl px-10 py-4 rounded-2xl inline-flex items-center space-x-3">
+                    <i data-lucide="cake" class="w-6 h-6"></i>
+                    <span>케이크 만들기 시작하기</span>
+                    <i data-lucide="arrow-right" class="w-6 h-6"></i>
+                </button>
+            </div>
+
+            <p class="text-xs text-pink-400 font-semibold mt-4">
+                360° 입체 회전 • 다양한 토핑 • 나만의 레터링 문구
+            </p>
+        </div>
+    </section>
+
+    <!-- ========================================== -->
+    <!-- PAGE 2: 3D CAKE STUDIO                     -->
+    <!-- ========================================== -->
+    <div id="studioPage" class="hidden pb-10">
+        <!-- Header Navigation -->
+        <header class="w-full bg-white/95 backdrop-blur-md border-b-4 border-pink-400 sticky top-0 z-40 px-4 py-3 shadow-md">
+            <div class="max-w-7xl mx-auto flex flex-wrap items-center justify-between gap-4">
+                <!-- Brand Logo (Click to go back to Start Page) -->
+                <div onclick="backToWelcome()" title="처음 화면으로 돌아가기" class="flex items-center space-x-3 cursor-pointer group">
+                    <div class="bg-cakeDarkPink text-white p-2.5 rounded-2xl rotate-3 shadow-md group-hover:rotate-0 transition-transform">
+                        <i data-lucide="cake" class="w-7 h-7"></i>
+                    </div>
+                    <div>
+                        <h1 class="font-shrikhand text-3xl text-pink-600 tracking-wide leading-none drop-shadow-sm">Anora Cake</h1>
+                        <p class="font-serif italic text-xs text-pink-400 tracking-wider">ONLINE BAKERY • 3D CAKE STUDIO</p>
+                    </div>
+                </div>
+
+                <!-- Banner Prompt -->
+                <div class="hidden md:flex items-center bg-pink-100 border-2 border-pink-300 px-6 py-1.5 rounded-full shadow-inner">
+                    <span class="font-serif italic font-bold text-pink-700 text-sm">✨ "360° 드래그하여 회전 • 상단을 클릭하여 토핑 & 문구 추가" ✨</span>
+                </div>
+
+                <!-- Price & Order CTA -->
+                <div class="flex items-center space-x-4">
+                    <div class="text-right">
+                        <span class="text-xs text-slate-500 block uppercase font-bold tracking-wider">총 주문 금액</span>
+                        <span id="headerPrice" class="font-shrikhand text-2xl text-pink-600">₩45,000</span>
+                    </div>
+                    <button onclick="openOrderModal()" class="retro-btn bg-pink-500 hover:bg-pink-600 text-white font-bold px-6 py-2.5 rounded-2xl flex items-center space-x-2 text-base">
+                        <i data-lucide="shopping-bag" class="w-5 h-5"></i>
+                        <span>주문 담기</span>
+                    </button>
+                </div>
+            </div>
+        </header>
+
+        <!-- Main Workspace Grid -->
+        <main class="max-w-7xl mx-auto px-4 mt-6">
+            <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+                
+                <!-- LEFT PANEL: 3D Toppings & Decorator Store -->
+                <aside class="lg:col-span-3 order-2 lg:order-1">
+                    <div class="retro-card p-4">
+                        <div class="flex items-center justify-between border-b-2 border-pink-200 pb-2 mb-4">
+                            <div class="flex items-center space-x-2">
+                                <i data-lucide="sparkles" class="w-5 h-5 text-pink-500"></i>
+                                <h2 class="font-shrikhand text-xl text-pink-600">토핑 데코레이션</h2>
+                            </div>
+                            <span class="text-xs bg-pink-100 text-pink-600 font-bold px-2 py-0.5 rounded-full">3D 토핑</span>
+                        </div>
+                        
+                        <p class="text-xs text-pink-400 mb-3 font-semibold">토핑을 선택한 후 3D 케이크 상단을 클릭하세요!</p>
+
+                        <!-- Toppings Selection Grid -->
+                        <div class="grid grid-cols-2 gap-3" id="toppingsGrid"></div>
+
+                        <!-- Active Selected Topping -->
+                        <div class="mt-4 p-3 bg-pink-50 rounded-xl border border-pink-200 flex items-center justify-between">
+                            <div class="flex items-center space-x-2">
+                                <span class="text-xs text-slate-500">선택된 토핑:</span>
+                                <span id="activeToppingLabel" class="font-bold text-pink-600 text-sm">체리</span>
+                            </div>
+                            <span id="activeToppingIcon" class="text-xl">🍒</span>
+                        </div>
+
+                        <!-- Camera Preset Buttons -->
+                        <div class="mt-4 pt-3 border-t border-pink-200 space-y-2">
+                            <label class="block text-xs font-bold text-slate-700 uppercase tracking-wider">3D 카메라 시점</label>
+                            <div class="grid grid-cols-3 gap-2">
+                                <button onclick="resetCamera('top')" class="py-1.5 px-2 bg-pink-100 text-pink-700 rounded-lg text-xs font-bold hover:bg-pink-200">탑뷰 (위)</button>
+                                <button onclick="resetCamera('side')" class="py-1.5 px-2 bg-pink-100 text-pink-700 rounded-lg text-xs font-bold hover:bg-pink-200">정면뷰</button>
+                                <button onclick="resetCamera('iso')" class="py-1.5 px-2 bg-pink-100 text-pink-700 rounded-lg text-xs font-bold hover:bg-pink-200">입체뷰</button>
+                            </div>
+                        </div>
+
+                        <!-- Toppings Actions -->
+                        <div class="mt-4 pt-3 border-t border-pink-200 flex space-x-2">
+                            <button onclick="undoTopping()" class="flex-1 bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-bold py-2 px-3 rounded-xl border border-slate-300 flex items-center justify-center space-x-1">
+                                <i data-lucide="undo-2" class="w-4 h-4"></i>
+                                <span>마지막 삭제</span>
+                            </button>
+                            <button onclick="clearAllToppings()" class="flex-1 bg-red-50 hover:bg-red-100 text-red-600 text-xs font-bold py-2 px-3 rounded-xl border border-red-200 flex items-center justify-center space-x-1">
+                                <i data-lucide="trash-2" class="w-4 h-4"></i>
+                                <span>전체 삭제</span>
+                            </button>
+                        </div>
+                    </div>
+                </aside>
+
+                <!-- CENTER PANEL: THREE.JS 3D CAKE CANVAS -->
+                <section class="lg:col-span-6 order-1 lg:order-2">
+                    <div class="retro-card p-4 sm:p-5 text-center relative overflow-hidden flex flex-col justify-between items-center bg-gradient-to-b from-white to-pink-50">
+                        
+                        <!-- Canvas Top Banner -->
+                        <div class="w-full flex justify-between items-center mb-2">
+                            <div class="flex items-center space-x-2">
+                                <span class="w-2.5 h-2.5 rounded-full bg-pink-500 animate-pulse"></span>
+                                <span class="text-xs font-bold tracking-wider text-pink-500 uppercase">3D 렌더링 스튜디오</span>
+                            </div>
+                            <span class="font-serif italic text-xs text-pink-600 bg-pink-100 px-3 py-1 rounded-full border border-pink-200">
+                                나만의 커스텀 케이크
+                            </span>
+                        </div>
+
+                        <!-- WebGL Canvas Container -->
+                        <div id="webgl-container" class="relative"></div>
+
+                        <!-- Bottom Controls & Hints -->
+                        <div class="w-full flex justify-between items-center text-xs text-pink-500 font-semibold px-2 mt-3">
+                            <span class="flex items-center gap-1">
+                                <i data-lucide="mouse-pointer" class="w-3.5 h-3.5"></i> 드래그하여 360° 회전
+                            </span>
+                            <span id="toppingsCounter" class="bg-white px-2.5 py-0.5 rounded-full border border-pink-300">추가된 토핑: 0개</span>
+                        </div>
+                    </div>
+                </section>
+
+                <!-- RIGHT PANEL: Customization & Recipe Options -->
+                <aside class="lg:col-span-3 order-3">
+                    <div class="retro-card p-4 space-y-4">
+                        <div class="flex items-center space-x-2 border-b-2 border-pink-200 pb-2">
+                            <i data-lucide="palette" class="w-5 h-5 text-pink-500"></i>
+                            <h2 class="font-shrikhand text-xl text-pink-600">케이크 디자인 옵션</h2>
+                        </div>
+
+                        <!-- 1. Cake Size Selection -->
+                        <div>
+                            <label class="block text-xs font-bold text-slate-700 uppercase tracking-wider mb-2">1. 사이즈 선택 (Size)</label>
+                            <div class="grid grid-cols-3 gap-2">
+                                <button onclick="setCakeSize('small')" id="sizeBtn-small" class="py-1.5 px-2 bg-pink-50 border border-pink-300 rounded-xl text-xs font-bold text-pink-700 hover:bg-pink-100">소형 (Small)</button>
+                                <button onclick="setCakeSize('medium')" id="sizeBtn-medium" class="py-1.5 px-2 bg-pink-50 border border-pink-300 rounded-xl text-xs font-bold text-pink-700 hover:bg-pink-100">중형 (Medium)</button>
+                                <button onclick="setCakeSize('large')" id="sizeBtn-large" class="py-1.5 px-2 bg-pink-50 border border-pink-300 rounded-xl text-xs font-bold text-pink-700 hover:bg-pink-100">대형 (Large)</button>
+                            </div>
+                        </div>
+
+                        <!-- 2. Cake Shape & Tiers -->
+                        <div>
+                            <label class="block text-xs font-bold text-slate-700 uppercase tracking-wider mb-2">2. 케이크 모양 (Shape)</label>
+                            <select id="cakeShapeSelect" onchange="updateCakeShape(this.value)" class="w-full bg-pink-50 border-2 border-pink-200 text-xs font-bold rounded-xl p-2 text-slate-700">
+                                <option value="cylinder1" selected>1단 원형 케이크 (Single Tier Round)</option>
+                                <option value="heart1">1단 하트 케이크 (Single Tier Heart)</option>
+                                <option value="cylinder2">2단 원형 케이크 (Double Tier Round)</option>
+                            </select>
+                        </div>
+
+                        <!-- 3. Frosting Base Flavor Color -->
+                        <div>
+                            <label class="block text-xs font-bold text-slate-700 uppercase tracking-wider mb-2">3. 베이스 크림 색상</label>
+                            <div class="grid grid-cols-4 gap-2" id="frostingColorSwatches"></div>
+                        </div>
+
+                        <!-- 4. Decorative Piping Border Style -->
+                        <div>
+                            <label class="block text-xs font-bold text-slate-700 uppercase tracking-wider mb-2">4. 테두리 파이핑 스타일</label>
+                            <div class="grid grid-cols-3 gap-2">
+                                <button onclick="setPipeStyle('scallop')" class="py-1.5 px-2 bg-pink-50 border border-pink-300 rounded-xl text-xs font-bold text-pink-700 hover:bg-pink-100">스캘럽 (물결)</button>
+                                <button onclick="setPipeStyle('bead')" class="py-1.5 px-2 bg-pink-50 border border-pink-300 rounded-xl text-xs font-bold text-pink-700 hover:bg-pink-100">비드 (구슬)</button>
+                                <button onclick="setPipeStyle('none')" class="py-1.5 px-2 bg-pink-50 border border-pink-300 rounded-xl text-xs font-bold text-pink-700 hover:bg-pink-100">없음</button>
+                            </div>
+                        </div>
+
+                        <!-- 5. Piping Cream Color -->
+                        <div>
+                            <label class="block text-xs font-bold text-slate-700 uppercase tracking-wider mb-2">5. 테두리 크림 색상</label>
+                            <div class="flex items-center space-x-2" id="pipingColorSwatches">
+                                <button onclick="setPipingColor('#ffffff', '바닐라 크림')" class="w-7 h-7 rounded-full bg-white border-2 border-slate-300 shadow-sm focus:ring-2 focus:ring-pink-400"></button>
+                                <button onclick="setPipingColor('#ffb6c1', '베이비 핑크')" class="w-7 h-7 rounded-full bg-pink-300 border-2 border-white shadow-sm focus:ring-2 focus:ring-pink-400"></button>
+                                <button onclick="setPipingColor('#ff4d6d', '딥 레드')" class="w-7 h-7 rounded-full bg-red-500 border-2 border-white shadow-sm focus:ring-2 focus:ring-pink-400"></button>
+                                <button onclick="setPipingColor('#ffb703', '버터 크림')" class="w-7 h-7 rounded-full bg-amber-400 border-2 border-white shadow-sm focus:ring-2 focus:ring-pink-400"></button>
+                            </div>
+                        </div>
+
+                        <!-- 6. Dynamic 3D Frosting Writing -->
+                        <div>
+                            <div class="flex justify-between items-center mb-1">
+                                <label class="text-xs font-bold text-slate-700 uppercase tracking-wider">6. 레터링 문구 입력</label>
+                                <span class="text-[10px] text-pink-500 font-semibold">최대 15자</span>
+                            </div>
+                            <input type="text" id="cakeMessageInput" 
+                                   value="I love you" 
+                                   maxlength="15"
+                                   oninput="update3DCakeText(this.value)"
+                                   placeholder="문구를 입력하세요..."
+                                   class="w-full px-3 py-2 bg-pink-50 border-2 border-pink-300 rounded-xl text-sm font-semibold text-pink-700 focus:outline-none focus:border-pink-500">
+                        </div>
+
+                        <!-- 7. Text Icing Color -->
+                        <div>
+                            <label class="block text-xs font-bold text-slate-700 uppercase tracking-wider mb-2">7. 레터링 글씨 색상</label>
+                            <div class="flex items-center space-x-2">
+                                <button onclick="setCakeTextColor('#ffffff')" class="w-7 h-7 rounded-full bg-white border-2 border-slate-300 shadow-sm focus:ring-2 focus:ring-pink-400"></button>
+                                <button onclick="setCakeTextColor('#ff1744')" class="w-7 h-7 rounded-full bg-red-600 border-2 border-white shadow-sm focus:ring-2 focus:ring-pink-400"></button>
+                                <button onclick="setCakeTextColor('#5c3d2e')" class="w-7 h-7 rounded-full bg-amber-950 border-2 border-white shadow-sm focus:ring-2 focus:ring-pink-400"></button>
+                                <button onclick="setCakeTextColor('#ff85a1')" class="w-7 h-7 rounded-full bg-pink-400 border-2 border-white shadow-sm focus:ring-2 focus:ring-pink-400"></button>
+                            </div>
+                        </div>
+
+                    </div>
+                </aside>
+            </div>
+        </main>
+    </div>
+
+    <!-- ORDER BILL & CUSTOMER DETAILS MODAL -->
+    <div id="orderModal" class="fixed inset-0 bg-black/50 backdrop-blur-sm z-50 flex items-center justify-center hidden p-4 overflow-y-auto">
+        <div class="retro-card max-w-md w-full p-5 sm:p-6 relative bg-white my-auto max-h-[92vh] overflow-y-auto">
+            <button onclick="closeOrderModal()" class="absolute top-4 right-4 text-slate-400 hover:text-slate-600">
+                <i data-lucide="x" class="w-6 h-6"></i>
+            </button>
+            
+            <div class="text-center mb-3">
+                <div class="w-10 h-10 bg-pink-100 rounded-full flex items-center justify-center mx-auto mb-1">
+                    <i data-lucide="receipt" class="w-5 h-5 text-pink-500"></i>
+                </div>
+                <h3 class="font-shrikhand text-2xl text-pink-600">주문 Bill & 고객 정보</h3>
+                <p class="text-xs text-slate-500">수령 희망 날짜와 고객 정보를 입력 후 채팅으로 보내세요</p>
+            </div>
+
+            <!-- Live 3D Snapshot Preview -->
+            <div class="mb-3 bg-pink-50 rounded-2xl p-2 border-2 border-dashed border-pink-200 flex items-center justify-center">
+                <img id="modalCakeSnapshot" alt="3D Cake Preview" class="h-28 w-auto object-contain rounded-xl shadow-sm">
+            </div>
+
+            <!-- Customer & Desired Date Section -->
+            <div class="bg-pink-50/90 rounded-xl p-3.5 border border-pink-200 space-y-2.5 mb-3">
+                <p class="text-xs font-bold text-pink-700 uppercase tracking-wider">주문자 정보 & 수령 희망일</p>
+
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-2">
+                    <div>
+                        <label for="customerNameInput" class="block text-[11px] font-bold text-slate-600 mb-1">주문자 성함 *</label>
+                        <input type="text" id="customerNameInput" placeholder="예: 낭살마"
+                               class="w-full px-2.5 py-1.5 bg-white border border-pink-300 rounded-lg text-xs font-semibold text-slate-800 focus:outline-none focus:border-pink-500">
+                    </div>
+                    <div>
+                        <label for="customerPhoneInput" class="block text-[11px] font-bold text-slate-600 mb-1">연락처 *</label>
+                        <input type="tel" id="customerPhoneInput" placeholder="예: 010-1234-5678"
+                               class="w-full px-2.5 py-1.5 bg-white border border-pink-300 rounded-lg text-xs font-semibold text-slate-800 focus:outline-none focus:border-pink-500">
+                    </div>
+                </div>
+
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-2">
+                    <div>
+                        <label for="desiredDateInput" class="block text-[11px] font-bold text-slate-600 mb-1">수령 희망일 (연/월/일) *</label>
+                        <input type="date" id="desiredDateInput"
+                               class="w-full px-2.5 py-1.5 bg-white border border-pink-300 rounded-lg text-xs font-semibold text-slate-800 focus:outline-none focus:border-pink-500">
+                    </div>
+                    <div>
+                        <label for="pickupMethodSelect" class="block text-[11px] font-bold text-slate-600 mb-1">수령 방법</label>
+                        <select id="pickupMethodSelect"
+                                class="w-full px-2.5 py-1.5 bg-white border border-pink-300 rounded-lg text-xs font-semibold text-slate-800 focus:outline-none focus:border-pink-500">
+                            <option value="매장 픽업 (Pickup)" selected>매장 픽업 (Pickup)</option>
+                            <option value="퀵/배송 요청 (Delivery)">퀵/배송 요청 (Delivery)</option>
+                        </select>
+                    </div>
+                </div>
+
+                <div>
+                    <label for="customerNoteInput" class="block text-[11px] font-bold text-slate-600 mb-1">추가 요청사항 (선택)</label>
+                    <input type="text" id="customerNoteInput" placeholder="예: 초 1개 부탁드려요, 15시경 방문 예정"
+                           class="w-full px-2.5 py-1.5 bg-white border border-pink-300 rounded-lg text-xs font-semibold text-slate-800 focus:outline-none focus:border-pink-500">
+                </div>
+            </div>
+
+            <!-- Receipt Breakdown -->
+            <div class="bg-pink-50/80 rounded-xl p-3.5 border border-pink-200 text-xs space-y-1.5 mb-4">
+                <div class="flex justify-between border-b border-pink-200 pb-1 text-sm">
+                    <span class="font-semibold text-slate-700" id="modalShapeLabel">1단 원형 케이크</span>
+                    <span class="font-bold text-slate-800" id="modalBasePrice">₩45,000</span>
+                </div>
+                <div class="flex justify-between text-slate-600">
+                    <span>사이즈 (Size):</span>
+                    <span class="font-bold text-pink-600" id="modalCakeSize">소형 (Small)</span>
+                </div>
+                <div class="flex justify-between text-slate-600">
+                    <span>베이스 크림 색상:</span>
+                    <span class="font-bold" id="modalFrostingColor">레드 벨벳</span>
+                </div>
+                <div class="flex justify-between text-slate-600">
+                    <span>테두리 파이핑:</span>
+                    <span class="font-bold" id="modalPipingStyle">스캘럽 (물결)</span>
+                </div>
+                <div class="flex justify-between text-slate-600">
+                    <span>레터링 문구:</span>
+                    <span class="font-bold italic" id="modalMessage">"I love you"</span>
+                </div>
+                <div class="flex justify-between text-slate-600">
+                    <span>추가 토핑 개수:</span>
+                    <span class="font-bold" id="modalToppingsCount">0개</span>
+                </div>
+                <div class="flex justify-between border-t border-pink-200 pt-2 font-bold text-sm text-pink-600">
+                    <span>총 결제 금액 (Bill):</span>
+                    <span id="modalTotalPrice">₩45,000</span>
+                </div>
+            </div>
+
+            <button onclick="confirmOrder()" class="w-full retro-btn bg-pink-500 hover:bg-pink-600 text-white font-bold py-3 rounded-2xl flex items-center justify-center space-x-2 text-sm sm:text-base">
+                <i data-lucide="send" class="w-5 h-5"></i>
+                <span>주문 확정 & Bill 채팅으로 보내기</span>
+            </button>
+        </div>
+    </div>
+
+    <!-- JAVASCRIPT & THREE.JS 3D ENGINE -->
+    <script>
+        const INSTAGRAM_USERNAME = "anora.cake_";
+        const INSTAGRAM_DM_WEB_URL = `https://ig.me/m/${INSTAGRAM_USERNAME}`;
+        const INSTAGRAM_DIRECT_NEW_URL = `https://www.instagram.com/direct/new/?username=${INSTAGRAM_USERNAME}`;
+        const INSTAGRAM_APP_DM_URL = `instagram://direct-thread?screen_name=${INSTAGRAM_USERNAME}`;
+
+        // High-precision SVG vector fallbacks with articulated waving arms
+        const ANIMATED_CAT_SVG = `
+            <svg viewBox="0 0 240 270" xmlns="http://www.w3.org/2000/svg">
+                <g class="waving-arm-left" style="transform-box: fill-box; transform-origin: 85% 20%;">
+                    <path d="M74 182 C46 192, 46 226, 76 220 Z" fill="#fff" stroke="#5c3d2e" stroke-width="5.5" stroke-linejoin="round"/>
+                </g>
+                <path d="M166 182 C194 192, 194 226, 164 220 Z" fill="#fff" stroke="#5c3d2e" stroke-width="5.5" stroke-linejoin="round"/>
+                <ellipse cx="96" cy="248" rx="17" ry="10" fill="#fff" stroke="#5c3d2e" stroke-width="5.5"/>
+                <ellipse cx="144" cy="248" rx="17" ry="10" fill="#fff" stroke="#5c3d2e" stroke-width="5.5"/>
+                <path d="M76 172 L164 172 L178 242 L62 242 Z" fill="#ff9ebb" stroke="#5c3d2e" stroke-width="6" stroke-linejoin="round"/>
+                <path d="M98 172 L120 198 L142 172 Z" fill="#fff" stroke="#5c3d2e" stroke-width="5" stroke-linejoin="round"/>
+                <path d="M52 86 C42 46, 72 42, 92 64" fill="#fff" stroke="#5c3d2e" stroke-width="6" stroke-linejoin="round"/>
+                <path d="M58 80 C52 56, 70 54, 84 68" fill="#ffc2d4"/>
+                <path d="M188 86 C198 46, 168 42, 148 64" fill="#fff" stroke="#5c3d2e" stroke-width="6" stroke-linejoin="round"/>
+                <path d="M182 80 C188 56, 170 54, 156 68" fill="#ffc2d4"/>
+                <ellipse cx="120" cy="116" rx="74" ry="62" fill="#fff" stroke="#5c3d2e" stroke-width="6"/>
+                <path d="M84 54 C74 34, 102 26, 108 38 C114 22, 126 22, 132 38 C138 26, 166 34, 156 54 Z" fill="#ff9ebb" stroke="#5c3d2e" stroke-width="5"/>
+                <rect x="78" y="52" width="84" height="14" rx="7" fill="#ffc2d4" stroke="#5c3d2e" stroke-width="5"/>
+                <path d="M72 68 L44 54 L48 84 Z" fill="#ff7597" stroke="#5c3d2e" stroke-width="5" stroke-linejoin="round"/>
+                <path d="M76 72 L96 52 L98 78 Z" fill="#ff7597" stroke="#5c3d2e" stroke-width="5" stroke-linejoin="round"/>
+                <circle cx="75" cy="70" r="8" fill="#ffc2d4" stroke="#5c3d2e" stroke-width="5"/>
+                <line x1="110" y1="68" x2="110" y2="76" stroke="#5c3d2e" stroke-width="4" stroke-linecap="round"/>
+                <line x1="120" y1="68" x2="120" y2="77" stroke="#5c3d2e" stroke-width="4" stroke-linecap="round"/>
+                <line x1="130" y1="68" x2="130" y2="76" stroke="#5c3d2e" stroke-width="4" stroke-linecap="round"/>
+                <circle cx="94" cy="120" r="7.5" fill="#5c3d2e"/>
+                <circle cx="91.5" cy="117.5" r="2.2" fill="#fff"/>
+                <circle cx="146" cy="120" r="7.5" fill="#5c3d2e"/>
+                <circle cx="143.5" cy="117.5" r="2.2" fill="#fff"/>
+                <ellipse cx="74" cy="134" rx="12" ry="7.5" fill="#ffb3c6"/>
+                <ellipse cx="166" cy="134" rx="12" ry="7.5" fill="#ffb3c6"/>
+                <ellipse cx="120" cy="128" rx="4.5" ry="3" fill="#ff85a1"/>
+                <path d="M111 132 Q115.5 139 120 132 Q124.5 139 129 132" fill="none" stroke="#5c3d2e" stroke-width="4.5" stroke-linecap="round"/>
+                <line x1="34" y1="120" x2="58" y2="124" stroke="#5c3d2e" stroke-width="4.5" stroke-linecap="round"/>
+                <line x1="34" y1="136" x2="58" y2="133" stroke="#5c3d2e" stroke-width="4.5" stroke-linecap="round"/>
+                <line x1="206" y1="120" x2="182" y2="124" stroke="#5c3d2e" stroke-width="4.5" stroke-linecap="round"/>
+                <line x1="206" y1="136" x2="182" y2="133" stroke="#5c3d2e" stroke-width="4.5" stroke-linecap="round"/>
+            </svg>
+        `;
+
+        const ANIMATED_BUNNY_SVG = `
+            <svg viewBox="0 0 240 270" xmlns="http://www.w3.org/2000/svg">
+                <path d="M74 182 C46 192, 46 226, 76 220 Z" fill="#fff" stroke="#5c3d2e" stroke-width="5.5" stroke-linejoin="round"/>
+                <g class="waving-arm-right" style="transform-box: fill-box; transform-origin: 15% 20%;">
+                    <path d="M166 182 C194 192, 194 226, 164 220 Z" fill="#fff" stroke="#5c3d2e" stroke-width="5.5" stroke-linejoin="round"/>
+                </g>
+                <ellipse cx="96" cy="248" rx="17" ry="10" fill="#fff" stroke="#5c3d2e" stroke-width="5.5"/>
+                <ellipse cx="144" cy="248" rx="17" ry="10" fill="#fff" stroke="#5c3d2e" stroke-width="5.5"/>
+                <path d="M78 172 L162 172 L176 242 L64 242 Z" fill="#fff" stroke="#5c3d2e" stroke-width="6" stroke-linejoin="round"/>
+                <path d="M88 184 L152 184 L162 242 L78 242 Z" fill="#ffdf73" stroke="#5c3d2e" stroke-width="5" stroke-linejoin="round"/>
+                <line x1="96" y1="172" x2="96" y2="188" stroke="#5c3d2e" stroke-width="4.5" stroke-linecap="round"/>
+                <line x1="144" y1="172" x2="144" y2="188" stroke="#5c3d2e" stroke-width="4.5" stroke-linecap="round"/>
+                <ellipse cx="52" cy="144" rx="17" ry="44" transform="rotate(14 52 144)" fill="#fff" stroke="#5c3d2e" stroke-width="6"/>
+                <ellipse cx="52" cy="147" rx="8" ry="28" transform="rotate(14 52 147)" fill="#ffc2d4"/>
+                <ellipse cx="188" cy="144" rx="17" ry="44" transform="rotate(-14 188 144)" fill="#fff" stroke="#5c3d2e" stroke-width="6"/>
+                <ellipse cx="188" cy="147" rx="8" ry="28" transform="rotate(-14 188 147)" fill="#ffc2d4"/>
+                <ellipse cx="120" cy="116" rx="72" ry="60" fill="#fff" stroke="#5c3d2e" stroke-width="6"/>
+                <path d="M62 84 Q120 68 178 84" fill="none" stroke="#ff9ebb" stroke-width="6" stroke-linecap="round"/>
+                <path d="M84 54 C74 34, 102 26, 108 38 C114 22, 126 22, 132 38 C138 26, 166 34, 156 54 Z" fill="#90cdf4" stroke="#5c3d2e" stroke-width="5"/>
+                <rect x="78" y="52" width="84" height="14" rx="7" fill="#bee3f8" stroke="#5c3d2e" stroke-width="5"/>
+                <circle cx="94" cy="120" r="7.5" fill="#5c3d2e"/>
+                <circle cx="91.5" cy="117.5" r="2.2" fill="#fff"/>
+                <circle cx="146" cy="120" r="7.5" fill="#5c3d2e"/>
+                <circle cx="143.5" cy="117.5" r="2.2" fill="#fff"/>
+                <ellipse cx="74" cy="134" rx="12" ry="7.5" fill="#ffb3c6"/>
+                <ellipse cx="166" cy="134" rx="12" ry="7.5" fill="#ffb3c6"/>
+                <ellipse cx="120" cy="128" rx="4.5" ry="3" fill="#ff85a1"/>
+                <path d="M113 134 Q120 144 127 134 Z" fill="#ff85a1"/>
+                <path d="M111 132 Q115.5 138 120 132 Q124.5 138 129 132" fill="none" stroke="#5c3d2e" stroke-width="4.5" stroke-linecap="round"/>
+            </svg>
+        `;
+
+        async function loadAndAnimateCharacterSVG(containerId, svgPath, side, fallbackSvg) {
+            const container = document.getElementById(containerId);
+            if (!container) return;
+
+            try {
+                const response = await fetch(svgPath);
+                if (!response.ok) throw new Error('SVG fetch failed');
+                const svgText = await response.text();
+                container.innerHTML = svgText;
+
+                const svgEl = container.querySelector('svg');
+                if (!svgEl) throw new Error('Invalid SVG');
+
+                const bbox = svgEl.getBBox();
+                if (bbox.width > 0 && bbox.height > 0) {
+                    const pad = 22;
+                    svgEl.setAttribute('viewBox', `${bbox.x - pad} ${bbox.y - pad} ${bbox.width + pad * 2} ${bbox.height + pad * 2}`);
+                }
+                svgEl.removeAttribute('width');
+                svgEl.removeAttribute('height');
+
+                const centerX = bbox.x + bbox.width / 2;
+                const bodyMidY = bbox.y + bbox.height * 0.52;
+                const shapes = svgEl.querySelectorAll('path, ellipse, circle, rect, polygon');
+
+                shapes.forEach(el => {
+                    if (el.closest('defs')) return;
+                    const fill = (el.getAttribute('fill') || '').toLowerCase();
+                    if (fill === 'none') return;
+                    const b = el.getBBox();
+                    if (b.width > 4 && b.width < bbox.width * 0.28 && b.height < bbox.height * 0.35 && b.y > bodyMidY && (b.y + b.height) < (bbox.y + bbox.height * 0.92)) {
+                        if (side === 'left' && (b.x + b.width / 2) < (centerX - bbox.width * 0.16)) {
+                            el.style.transformBox = 'fill-box';
+                            el.style.transformOrigin = '85% 20%';
+                            el.classList.add('waving-arm-left');
+                        } else if (side === 'right' && (b.x + b.width / 2) > (centerX + bbox.width * 0.16)) {
+                            el.style.transformBox = 'fill-box';
+                            el.style.transformOrigin = '15% 20%';
+                            el.classList.add('waving-arm-right');
+                        }
+                    }
+                });
+            } catch (e) {
+                container.innerHTML = fallbackSvg;
+            }
+        }
+
+        // TOPPINGS DATA (Prices in South Korean Won ₩)
+        const TOPPINGS = [
+            { id: 'cherry', name: '체리', icon: '🍒', price: 2500 },
+            { id: 'strawberry', name: '딸기', icon: '🍓', price: 2500 },
+            { id: 'blueberry', name: '블루베리', icon: '🫐', price: 2000 },
+            { id: 'bow', name: '코케트 리본', icon: '🎀', price: 3000 },
+            { id: 'candle', name: '생일 초', icon: '🕯️', price: 2000 },
+            { id: 'pearl', name: '슈가 진주', icon: '⚪', price: 1500 },
+            { id: 'heart', name: '하트 슈가', icon: '💖', price: 2000 },
+            { id: 'star', name: '골드 별', icon: '⭐', price: 2000 }
+        ];
+
+        const FROSTING_COLORS = [
+            { name: '레드 벨벳', hex: '#5c2328' },
+            { name: '파스텔 핑크', hex: '#ffb6c1' },
+            { name: '버터크림 바닐라', hex: '#fff8dc' },
+            { name: '베이비 블루', hex: '#b0e0e6' },
+            { name: '말차 그린', hex: '#c9e4ca' },
+            { name: '라벤더 바이올렛', hex: '#e2afff' },
+            { name: '쇼콜라 가나슈', hex: '#3d2314' },
+            { name: '피치 크림', hex: '#ffdac1' }
+        ];
+
+        const SIZE_CONFIGS = {
+            small: { name: '소형 (Small)', priceOffset: 0, scale: 0.85 },
+            medium: { name: '중형 (Medium)', priceOffset: 15000, scale: 1.0 },
+            large: { name: '대형 (Large)', priceOffset: 30000, scale: 1.2 }
+        };
+
+        // State Variables
+        let currentTopping = TOPPINGS[0];
+        let placedToppingsList = [];
+        let selectedSizeKey = 'small';
+        let baseCakeShapePrice = 45000;
+        let selectedFrostingName = '레드 벨벳';
+        let selectedFrostingHex = '#5c2328';
+        let currentCakeShape = 'cylinder1';
+        let currentCakeMessage = "I love you";
+        let currentTextColor = "#ffffff";
+        let currentPipingColor = "#ffffff";
+        let currentPipingStyle = "scallop";
+        let latestCakeSnapshotDataUrl = "";
+
+        // Three.js Engine Variables
+        let scene, camera, renderer, controls;
+        let cakeGroup, mainCakeMesh, cakePlateMesh, pipingGroup;
+        let topTextureCanvas, topTextureMap, topCanvasContext;
+        let attachedToppingSprites = [];
+        let raycaster, mouse;
+        let is3DInitialized = false;
+
+        function formatDateISO(dateObj) {
+            const y = dateObj.getFullYear();
+            const m = String(dateObj.getMonth() + 1).padStart(2, '0');
+            const d = String(dateObj.getDate()).padStart(2, '0');
+            return `${y}-${m}-${d}`;
+        }
+
+        function initOrderDateConstraints() {
+            const dateInput = document.getElementById('desiredDateInput');
+            if (!dateInput) return;
+            const today = new Date();
+            const defaultDate = new Date(today);
+            defaultDate.setDate(today.getDate() + 3);
+            dateInput.min = formatDateISO(today);
+            if (!dateInput.value) {
+                dateInput.value = formatDateISO(defaultDate);
+            }
+        }
+
+        window.onload = function() {
+            if (window.lucide) {
+                lucide.createIcons();
+            }
+            initOrderDateConstraints();
+            loadAndAnimateCharacterSVG('catSvgContainer', 'muur.svg', 'left', ANIMATED_CAT_SVG);
+            loadAndAnimateCharacterSVG('bunnySvgContainer', 'tuulai.svg', 'right', ANIMATED_BUNNY_SVG);
+        };
+
+        function triggerMascotGreet(elementId) {
+            const el = document.getElementById(elementId);
+            if (!el) return;
+            el.classList.remove('mascot-jump');
+            void el.offsetWidth;
+            el.classList.add('mascot-jump');
+            setTimeout(() => {
+                el.classList.remove('mascot-jump');
+            }, 550);
+        }
+
+        function startCakeStudio() {
+            document.getElementById('welcomePage').classList.add('hidden');
+            document.getElementById('studioPage').classList.remove('hidden');
+
+            if (!is3DInitialized) {
+                renderToppingsGrid();
+                renderColorSwatches();
+                init3DScene();
+                setCakeSize('small');
+                updateTotals();
+                is3DInitialized = true;
+            } else {
+                onWindowResize();
+            }
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+        }
+
+        function backToWelcome() {
+            document.getElementById('studioPage').classList.add('hidden');
+            document.getElementById('welcomePage').classList.remove('hidden');
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+        }
+
+        function renderToppingsGrid() {
+            const grid = document.getElementById('toppingsGrid');
+            if (!grid) return;
+            grid.innerHTML = TOPPINGS.map(topping => `
+                <button onclick="selectTopping('${topping.id}')" id="topping-btn-${topping.id}" 
+                    class="p-2.5 rounded-2xl border-2 ${currentTopping.id === topping.id ? 'bg-pink-100 border-pink-500 shadow-sm' : 'bg-white border-pink-200 hover:border-pink-300'} flex flex-col items-center justify-center transition-all">
+                    <span class="text-2xl mb-1">${topping.icon}</span>
+                    <span class="text-xs font-bold text-slate-700">${topping.name}</span>
+                    <span class="text-[10px] text-pink-500 font-semibold">+₩${topping.price.toLocaleString()}</span>
+                </button>
+            `).join('');
+        }
+
+        function selectTopping(toppingId) {
+            currentTopping = TOPPINGS.find(t => t.id === toppingId) || TOPPINGS[0];
+            document.getElementById('activeToppingLabel').innerText = currentTopping.name;
+            document.getElementById('activeToppingIcon').innerText = currentTopping.icon;
+            renderToppingsGrid();
+        }
+
+        function renderColorSwatches() {
+            const container = document.getElementById('frostingColorSwatches');
+            if (!container) return;
+            container.innerHTML = FROSTING_COLORS.map(c => `
+                <button onclick="setFrostingColor('${c.hex}', '${c.name}')" 
+                        title="${c.name}"
+                        style="background-color: ${c.hex};" 
+                        class="w-full h-8 rounded-xl border-2 ${selectedFrostingHex === c.hex ? 'border-pink-600 scale-105 shadow' : 'border-white'} focus:outline-none">
+                </button>
+            `).join('');
+        }
+
+        function init3DScene() {
+            const container = document.getElementById('webgl-container');
+            if (!container) return;
+
+            scene = new THREE.Scene();
+            scene.background = new THREE.Color('#fff0f3');
+
+            camera = new THREE.PerspectiveCamera(45, container.clientWidth / container.clientHeight, 0.1, 1000);
+            camera.position.set(0, 4, 6);
+
+            renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true, preserveDrawingBuffer: true });
+            renderer.setSize(container.clientWidth, container.clientHeight);
+            renderer.setPixelRatio(window.devicePixelRatio);
+            renderer.shadowMap.enabled = true;
+            container.innerHTML = '';
+            container.appendChild(renderer.domElement);
+
+            controls = new THREE.OrbitControls(camera, renderer.domElement);
+            controls.enableDamping = true;
+            controls.maxPolarAngle = Math.PI / 2 + 0.1;
+
+            const ambientLight = new THREE.AmbientLight(0xffffff, 0.85);
+            scene.add(ambientLight);
+
+            const dirLight = new THREE.DirectionalLight(0xffffff, 0.6);
+            dirLight.position.set(5, 8, 5);
+            dirLight.castShadow = true;
+            scene.add(dirLight);
+
+            topTextureCanvas = document.createElement('canvas');
+            topTextureCanvas.width = 512;
+            topTextureCanvas.height = 512;
+            topCanvasContext = topTextureCanvas.getContext('2d');
+
+            topTextureMap = new THREE.CanvasTexture(topTextureCanvas);
+            topTextureMap.minFilter = THREE.LinearFilter;
+            topTextureMap.magFilter = THREE.LinearFilter;
+
+            raycaster = new THREE.Raycaster();
+            mouse = new THREE.Vector2();
+
+            cakeGroup = new THREE.Group();
+            scene.add(cakeGroup);
+
+            updateTopCanvasTexture();
+            build3DCakeGeometry();
+
+            renderer.domElement.addEventListener('click', onCanvas3DClick);
+            window.addEventListener('resize', onWindowResize);
+
+            animate();
+        }
+
+        function updateTopCanvasTexture() {
+            if (!topCanvasContext) return;
+            
+            topCanvasContext.fillStyle = selectedFrostingHex;
+            topCanvasContext.fillRect(0, 0, 512, 512);
+
+            if (currentCakeMessage) {
+                topCanvasContext.font = 'bold 50px "Caveat", cursive, sans-serif';
+                topCanvasContext.fillStyle = currentTextColor;
+                topCanvasContext.textAlign = 'center';
+                topCanvasContext.textBaseline = 'middle';
+                topCanvasContext.fillText(currentCakeMessage, 256, 256);
+            }
+
+            if (topTextureMap) {
+                topTextureMap.needsUpdate = true;
+            }
+        }
+
+        function build3DCakeGeometry() {
+            if (!cakeGroup) return;
+
+            while (cakeGroup.children.length > 0) {
+                cakeGroup.remove(cakeGroup.children[0]);
+            }
+            attachedToppingSprites = [];
+
+            const plateGeo = new THREE.CylinderGeometry(2.3, 1.2, 0.2, 48);
+            const plateMat = new THREE.MeshStandardMaterial({ color: 0xffffff, roughness: 0.2, metalness: 0.1 });
+            cakePlateMesh = new THREE.Mesh(plateGeo, plateMat);
+            cakePlateMesh.position.y = -0.1;
+            cakePlateMesh.receiveShadow = true;
+            cakeGroup.add(cakePlateMesh);
+
+            const frostingMat = new THREE.MeshStandardMaterial({
+                color: new THREE.Color(selectedFrostingHex),
+                roughness: 0.4,
+                metalness: 0.05
+            });
+
+            const topCapMat = new THREE.MeshStandardMaterial({
+                map: topTextureMap,
+                roughness: 0.4,
+                metalness: 0.05
+            });
+
+            const pipingMat = new THREE.MeshStandardMaterial({
+                color: new THREE.Color(currentPipingColor),
+                roughness: 0.3
+            });
+
+            if (currentCakeShape === 'cylinder1') {
+                const cylGeo = new THREE.CylinderGeometry(1.6, 1.6, 1.4, 64, 1, false);
+                const materials = [frostingMat, topCapMat, frostingMat];
+                mainCakeMesh = new THREE.Mesh(cylGeo, materials);
+                mainCakeMesh.position.y = 0.7;
+                mainCakeMesh.castShadow = true;
+                mainCakeMesh.receiveShadow = true;
+                cakeGroup.add(mainCakeMesh);
+
+                addCirclePipingBorder(1.6, 1.4, pipingMat);
+
+            } else if (currentCakeShape === 'heart1') {
+                const heartShape = new THREE.Shape();
+                const x = 0, y = 0;
+                heartShape.moveTo(x + 0.25, y + 0.25);
+                heartShape.bezierCurveTo(x + 0.25, y + 0.25, x, y, x, y - 0.25);
+                heartShape.bezierCurveTo(x, y - 0.55, x - 0.35, y - 0.77, x - 0.7, y - 0.77);
+                heartShape.bezierCurveTo(x - 1.05, y - 0.77, x - 1.3, y - 0.45, x - 1.3, y - 0.15);
+                heartShape.bezierCurveTo(x - 1.3, y + 0.25, x - 0.6, y + 0.65, x + 0.25, y + 1.25);
+                heartShape.bezierCurveTo(x + 1.1, y + 0.65, x + 1.8, y + 0.25, x + 1.8, y - 0.15);
+                heartShape.bezierCurveTo(x + 1.8, y - 0.45, x + 1.55, y - 0.77, x + 1.2, y - 0.77);
+                heartShape.bezierCurveTo(x + 0.85, y - 0.77, x + 0.5, y - 0.55, x + 0.5, y - 0.25);
+                heartShape.bezierCurveTo(x + 0.5, y, x + 0.25, y + 0.25, x + 0.25, y + 0.25);
+
+                const extrudeSettings = { depth: 1.4, bevelEnabled: true, bevelSegments: 3, steps: 1, bevelSize: 0.05, bevelThickness: 0.05 };
+                const heartGeo = new THREE.ExtrudeGeometry(heartShape, extrudeSettings);
+                heartGeo.center();
+                heartGeo.rotateX(Math.PI / 2);
+
+                mainCakeMesh = new THREE.Mesh(heartGeo, [frostingMat, topCapMat]);
+                mainCakeMesh.position.y = 0.7;
+                mainCakeMesh.castShadow = true;
+                mainCakeMesh.receiveShadow = true;
+                cakeGroup.add(mainCakeMesh);
+
+                addHeartPipingBorder(heartShape, 1.4, pipingMat);
+
+            } else if (currentCakeShape === 'cylinder2') {
+                const bottomGeo = new THREE.CylinderGeometry(1.7, 1.7, 1.1, 64);
+                const bottomMesh = new THREE.Mesh(bottomGeo, frostingMat);
+                bottomMesh.position.y = 0.55;
+                bottomMesh.castShadow = true;
+                cakeGroup.add(bottomMesh);
+
+                const topGeo = new THREE.CylinderGeometry(1.1, 1.1, 0.9, 64);
+                const topMaterials = [frostingMat, topCapMat, frostingMat];
+                mainCakeMesh = new THREE.Mesh(topGeo, topMaterials);
+                mainCakeMesh.position.y = 1.55;
+                mainCakeMesh.castShadow = true;
+                cakeGroup.add(mainCakeMesh);
+
+                addCirclePipingBorder(1.1, 2.0, pipingMat);
+                addCirclePipingBorder(1.7, 1.1, pipingMat);
+            }
+
+            if (SIZE_CONFIGS[selectedSizeKey]) {
+                const s = SIZE_CONFIGS[selectedSizeKey].scale;
+                cakeGroup.scale.set(s, s, s);
+            }
+        }
+
+        function addCirclePipingBorder(radius, yPos, material) {
+            if (currentPipingStyle === 'none') return;
+
+            pipingGroup = new THREE.Group();
+            const count = 36;
+            for (let i = 0; i < count; i++) {
+                const angle = (i / count) * Math.PI * 2;
+                const px = Math.cos(angle) * radius;
+                const pz = Math.sin(angle) * radius;
+
+                let beadGeo;
+                if (currentPipingStyle === 'bead') {
+                    beadGeo = new THREE.SphereGeometry(0.08, 12, 12);
+                } else {
+                    beadGeo = new THREE.SphereGeometry(0.12, 12, 12);
+                    beadGeo.scale(1.2, 0.6, 1);
+                }
+
+                const beadMesh = new THREE.Mesh(beadGeo, material);
+                beadMesh.position.set(px, yPos, pz);
+                beadMesh.rotation.y = -angle;
+                pipingGroup.add(beadMesh);
+            }
+            cakeGroup.add(pipingGroup);
+        }
+
+        function addHeartPipingBorder(heartShape, yPos, material) {
+            if (currentPipingStyle === 'none') return;
+
+            pipingGroup = new THREE.Group();
+            const points = heartShape.getSpacedPoints(40);
+
+            points.forEach(pt => {
+                const px = pt.x - 0.25;
+                const pz = -pt.y + 0.25;
+
+                let beadGeo;
+                if (currentPipingStyle === 'bead') {
+                    beadGeo = new THREE.SphereGeometry(0.08, 12, 12);
+                } else {
+                    beadGeo = new THREE.SphereGeometry(0.12, 12, 12);
+                    beadGeo.scale(1.2, 0.6, 1);
+                }
+
+                const beadMesh = new THREE.Mesh(beadGeo, material);
+                beadMesh.position.set(px, yPos, pz);
+                pipingGroup.add(beadMesh);
+            });
+
+            cakeGroup.add(pipingGroup);
+        }
+
+        function onCanvas3DClick(event) {
+            if (!renderer || !camera || !cakeGroup) return;
+
+            const rect = renderer.domElement.getBoundingClientRect();
+            mouse.x = ((event.clientX - rect.left) / rect.width) * 2 - 1;
+            mouse.y = -((event.clientY - rect.top) / rect.height) * 2 + 1;
+
+            raycaster.setFromCamera(mouse, camera);
+            const intersects = raycaster.intersectObjects(cakeGroup.children, true);
+
+            if (intersects.length > 0) {
+                const hit = intersects[0];
+
+                let topY = 1.4;
+                let maxRadius = 1.5;
+
+                if (currentCakeShape === 'cylinder2') {
+                    topY = 2.0;
+                    maxRadius = 1.05;
+                } else if (currentCakeShape === 'cylinder1') {
+                    topY = 1.4;
+                    maxRadius = 1.55;
+                } else if (currentCakeShape === 'heart1') {
+                    topY = 1.4;
+                    maxRadius = 1.25;
+                }
+
+                const localHitPoint = cakeGroup.worldToLocal(hit.point.clone());
+
+                const currentDist = Math.sqrt(localHitPoint.x * localHitPoint.x + localHitPoint.z * localHitPoint.z);
+                let finalX = localHitPoint.x;
+                let finalZ = localHitPoint.z;
+
+                if (currentDist > maxRadius) {
+                    finalX = (localHitPoint.x / currentDist) * (maxRadius * 0.85);
+                    finalZ = (localHitPoint.z / currentDist) * (maxRadius * 0.85);
+                }
+
+                const targetPoint = new THREE.Vector3(finalX, topY, finalZ);
+                placeToppingOn3D(targetPoint);
+            }
+        }
+
+        function placeToppingOn3D(point) {
+            const canvas = document.createElement('canvas');
+            canvas.width = 256;
+            canvas.height = 256;
+            const ctx = canvas.getContext('2d');
+            
+            ctx.clearRect(0, 0, 256, 256);
+            
+            ctx.font = '140px "Apple Color Emoji", "Segoe UI Emoji", "Segoe UI Symbol", "Noto Color Emoji", sans-serif';
+            ctx.textAlign = 'center';
+            ctx.textBaseline = 'middle';
+            ctx.fillText(currentTopping.icon, 128, 128);
+
+            const texture = new THREE.CanvasTexture(canvas);
+            texture.needsUpdate = true;
+            
+            const spriteMat = new THREE.SpriteMaterial({ map: texture, transparent: true, depthTest: true });
+            const sprite = new THREE.Sprite(spriteMat);
+            sprite.scale.set(0.4, 0.4, 1);
+            
+            sprite.position.copy(point);
+            sprite.position.y += 0.15;
+
+            cakeGroup.add(sprite);
+            attachedToppingSprites.push(sprite);
+
+            placedToppingsList.push({ ...currentTopping });
+            updateToppingsCountUI();
+            updateTotals();
+        }
+
+        function undoTopping() {
+            if (attachedToppingSprites.length > 0) {
+                const lastSprite = attachedToppingSprites.pop();
+                cakeGroup.remove(lastSprite);
+                placedToppingsList.pop();
+                updateToppingsCountUI();
+                updateTotals();
+            }
+        }
+
+        function clearAllToppings() {
+            attachedToppingSprites.forEach(sprite => cakeGroup.remove(sprite));
+            attachedToppingSprites = [];
+            placedToppingsList = [];
+            updateToppingsCountUI();
+            updateTotals();
+        }
+
+        function updateToppingsCountUI() {
+            const el = document.getElementById('toppingsCounter');
+            if (el) el.innerText = `추가된 토핑: ${placedToppingsList.length}개`;
+        }
+
+        function resetCamera(view) {
+            if (!controls || !camera) return;
+            if (view === 'top') {
+                camera.position.set(0, 7, 0.01);
+            } else if (view === 'side') {
+                camera.position.set(0, 1.2, 7);
+            } else {
+                camera.position.set(0, 4, 6);
+            }
+            controls.update();
+        }
+
+        function onWindowResize() {
+            const container = document.getElementById('webgl-container');
+            if (!container || !renderer || !camera) return;
+            if (container.clientWidth === 0 || container.clientHeight === 0) return;
+            camera.aspect = container.clientWidth / container.clientHeight;
+            camera.updateProjectionMatrix();
+            renderer.setSize(container.clientWidth, container.clientHeight);
+        }
+
+        function animate() {
+            requestAnimationFrame(animate);
+            if (controls) controls.update();
+            if (renderer && scene && camera) renderer.render(scene, camera);
+        }
+
+        function setCakeSize(sizeKey) {
+            selectedSizeKey = sizeKey;
+            
+            ['small', 'medium', 'large'].forEach(k => {
+                const btn = document.getElementById(`sizeBtn-${k}`);
+                if (btn) {
+                    if (k === sizeKey) {
+                        btn.className = 'py-1.5 px-2 bg-pink-500 border-2 border-pink-600 text-white font-bold rounded-xl text-xs shadow-md';
+                    } else {
+                        btn.className = 'py-1.5 px-2 bg-pink-50 border border-pink-300 rounded-xl text-xs font-bold text-pink-700 hover:bg-pink-100';
+                    }
+                }
+            });
+
+            if (cakeGroup && SIZE_CONFIGS[sizeKey]) {
+                const s = SIZE_CONFIGS[sizeKey].scale;
+                cakeGroup.scale.set(s, s, s);
+            }
+
+            updateTotals();
+        }
+
+        function setFrostingColor(hex, name) {
+            selectedFrostingName = name;
+            selectedFrostingHex = hex;
+            renderColorSwatches();
+            updateTopCanvasTexture();
+            build3DCakeGeometry();
+        }
+
+        function updateCakeShape(shape) {
+            currentCakeShape = shape;
+            if (shape === 'cylinder1') baseCakeShapePrice = 45000;
+            else if (shape === 'heart1') baseCakeShapePrice = 50000;
+            else if (shape === 'cylinder2') baseCakeShapePrice = 68000;
+
+            build3DCakeGeometry();
+            clearAllToppings();
+            updateTotals();
+        }
+
+        function setPipeStyle(style) {
+            currentPipingStyle = style;
+            build3DCakeGeometry();
+        }
+
+        function setPipingColor(hex, name) {
+            currentPipingColor = hex;
+            build3DCakeGeometry();
+        }
+
+        function update3DCakeText(val) {
+            currentCakeMessage = val;
+            updateTopCanvasTexture();
+        }
+
+        function setCakeTextColor(hex) {
+            currentTextColor = hex;
+            updateTopCanvasTexture();
+        }
+
+        function updateTotals() {
+            const toppingsTotal = placedToppingsList.reduce((sum, item) => sum + item.price, 0);
+            const sizePrice = SIZE_CONFIGS[selectedSizeKey] ? SIZE_CONFIGS[selectedSizeKey].priceOffset : 0;
+            const total = baseCakeShapePrice + sizePrice + toppingsTotal;
+            const priceEl = document.getElementById('headerPrice');
+            if (priceEl) priceEl.innerText = `₩${total.toLocaleString()}`;
+        }
+
+        function capture3DCakeSnapshot() {
+            if (renderer && scene && camera) {
+                renderer.render(scene, camera);
+                latestCakeSnapshotDataUrl = renderer.domElement.toDataURL('image/png');
+            }
+            return latestCakeSnapshotDataUrl;
+        }
+
+        function openOrderModal() {
+            initOrderDateConstraints();
+            const snapshotUrl = capture3DCakeSnapshot();
+            const previewImg = document.getElementById('modalCakeSnapshot');
+            if (previewImg && snapshotUrl) {
+                previewImg.src = snapshotUrl;
+            }
+
+            const toppingsTotal = placedToppingsList.reduce((sum, item) => sum + item.price, 0);
+            const sizePrice = SIZE_CONFIGS[selectedSizeKey] ? SIZE_CONFIGS[selectedSizeKey].priceOffset : 0;
+            const baseTotal = baseCakeShapePrice + sizePrice;
+            const total = baseTotal + toppingsTotal;
+
+            const shapeSelect = document.getElementById('cakeShapeSelect');
+            if (shapeSelect) {
+                document.getElementById('modalShapeLabel').innerText = shapeSelect.options[shapeSelect.selectedIndex].text;
+            }
+            document.getElementById('modalBasePrice').innerText = `₩${baseTotal.toLocaleString()}`;
+            document.getElementById('modalCakeSize').innerText = SIZE_CONFIGS[selectedSizeKey].name;
+            document.getElementById('modalFrostingColor').innerText = selectedFrostingName;
+            document.getElementById('modalPipingStyle').innerText = currentPipingStyle.toUpperCase();
+            document.getElementById('modalMessage').innerText = `"${document.getElementById('cakeMessageInput').value || 'None'}"`;
+            document.getElementById('modalToppingsCount').innerText = `${placedToppingsList.length}개`;
+            document.getElementById('modalTotalPrice').innerText = `₩${total.toLocaleString()}`;
+
+            document.getElementById('orderModal').classList.remove('hidden');
+        }
+
+        function closeOrderModal() {
+            document.getElementById('orderModal').classList.add('hidden');
+        }
+
+        function formatDesiredDateKorean(isoDateStr) {
+            if (!isoDateStr) return '미지정';
+            const parts = isoDateStr.split('-');
+            if (parts.length !== 3) return isoDateStr;
+            return `${parts[0]}년 ${Number(parts[1])}월 ${Number(parts[2])}일`;
+        }
+
+        function buildOrderBillText() {
+            const toppingsTotal = placedToppingsList.reduce((sum, item) => sum + item.price, 0);
+            const sizePrice = SIZE_CONFIGS[selectedSizeKey] ? SIZE_CONFIGS[selectedSizeKey].priceOffset : 0;
+            const baseTotal = baseCakeShapePrice + sizePrice;
+            const total = baseTotal + toppingsTotal;
+
+            const customerName = (document.getElementById('customerNameInput')?.value || '').trim() || '미입력';
+            const customerPhone = (document.getElementById('customerPhoneInput')?.value || '').trim() || '미입력';
+            const desiredDateRaw = document.getElementById('desiredDateInput')?.value || '';
+            const desiredDateFormatted = formatDesiredDateKorean(desiredDateRaw);
+            const pickupMethod = document.getElementById('pickupMethodSelect')?.value || '매장 픽업 (Pickup)';
+            const customerNote = (document.getElementById('customerNoteInput')?.value || '').trim() || '없음';
+
+            const now = new Date();
+            const orderNo = 'ANORA-' + String(now.getHours()).padStart(2, '0') + String(now.getMinutes()).padStart(2, '0') + String(now.getSeconds()).padStart(2, '0');
+            const dateStr = `${now.getFullYear()}.${String(now.getMonth() + 1).padStart(2, '0')}.${String(now.getDate()).padStart(2, '0')} ${String(now.getHours()).padStart(2, '0')}:${String(now.getMinutes()).padStart(2, '0')}`;
+
+            const shapeSelect = document.getElementById('cakeShapeSelect');
+            const shapeLabel = shapeSelect ? shapeSelect.options[shapeSelect.selectedIndex].text : '1단 원형 케이크';
+            const sizeLabel = SIZE_CONFIGS[selectedSizeKey].name;
+            const messageVal = document.getElementById('cakeMessageInput').value.trim() || '없음';
+
+            let toppingsSummary = '없음';
+            if (placedToppingsList.length > 0) {
+                const counts = {};
+                placedToppingsList.forEach(t => {
+                    counts[t.name] = (counts[t.name] || 0) + 1;
+                });
+                toppingsSummary = Object.entries(counts)
+                    .map(([name, count]) => `${name} x${count}`)
+                    .join(', ');
+            }
+
+            return [
+                "🧾 [Anora Cake 주문 BILL]",
+                `• 주문번호: ${orderNo} (${dateStr})`,
+                "--------------------------------",
+                `• 주문자 성함: ${customerName}`,
+                `• 연락처: ${customerPhone}`,
+                `• 수령 희망일: ${desiredDateFormatted}`,
+                `• 수령 방법: ${pickupMethod}`,
+                `• 추가 요청사항: ${customerNote}`,
+                "--------------------------------",
+                `• 케이크 모양: ${shapeLabel}`,
+                `• 사이즈: ${sizeLabel}`,
+                `• 베이스 크림: ${selectedFrostingName}`,
+                `• 테두리 파이핑: ${currentPipingStyle.toUpperCase()}`,
+                `• 레터링 문구: "${messageVal}"`,
+                `• 추가 토핑 (${placedToppingsList.length}개): ${toppingsSummary}`,
+                "--------------------------------",
+                `• 기본 금액: ₩${baseTotal.toLocaleString()}`,
+                `• 토핑 추가: +₩${toppingsTotal.toLocaleString()}`,
+                `• 총 결제 금액 (BILL): ₩${total.toLocaleString()}`,
+                "",
+                "위 BILL 내역으로 케이크 주문 문의드립니다! 💖"
+            ].join("\n");
+        }
+
+        function copyTextFallback(text) {
+            const textarea = document.createElement('textarea');
+            textarea.value = text;
+            textarea.style.position = 'fixed';
+            textarea.style.opacity = '0';
+            document.body.appendChild(textarea);
+            textarea.select();
+            try {
+                document.execCommand('copy');
+            } catch (err) {}
+            document.body.removeChild(textarea);
+        }
+
+        function openInstagramChatDirectly() {
+            const isMobile = /Android|iPhone|iPad|iPod/i.test(navigator.userAgent);
+            if (isMobile) {
+                window.location.href = INSTAGRAM_APP_DM_URL;
+                setTimeout(() => {
+                    window.location.href = INSTAGRAM_DM_WEB_URL;
+                }, 900);
+            } else {
+                const chatWindow = window.open(INSTAGRAM_DM_WEB_URL, '_blank', 'noopener,noreferrer');
+                if (!chatWindow) {
+                    window.open(INSTAGRAM_DIRECT_NEW_URL, '_blank', 'noopener,noreferrer');
+                }
+            }
+        }
+
+        async function confirmOrder() {
+            const nameInput = document.getElementById('customerNameInput');
+            const phoneInput = document.getElementById('customerPhoneInput');
+            const dateInput = document.getElementById('desiredDateInput');
+
+            if (nameInput && !nameInput.value.trim()) {
+                nameInput.focus();
+                nameInput.classList.add('border-red-500');
+                return;
+            }
+            if (nameInput) nameInput.classList.remove('border-red-500');
+
+            if (phoneInput && !phoneInput.value.trim()) {
+                phoneInput.focus();
+                phoneInput.classList.add('border-red-500');
+                return;
+            }
+            if (phoneInput) phoneInput.classList.remove('border-red-500');
+
+            if (dateInput && !dateInput.value) {
+                dateInput.focus();
+                dateInput.classList.add('border-red-500');
+                return;
+            }
+            if (dateInput) dateInput.classList.remove('border-red-500');
+
+            const billText = buildOrderBillText();
+
+            if (navigator.clipboard && navigator.clipboard.writeText) {
+                try {
+                    await navigator.clipboard.writeText(billText);
+                } catch (err) {
+                    copyTextFallback(billText);
+                }
+            } else {
+                copyTextFallback(billText);
+            }
+
+            closeOrderModal();
+
+            if (navigator.share) {
+                try {
+                    await navigator.share({
+                        title: 'Anora Cake 주문 BILL',
+                        text: billText
+                    });
+                    return;
+                } catch (err) {
+                    // Proceed to open Instagram chat directly
+                }
+            }
+
+            const notice = document.createElement('div');
+            notice.className = "fixed bottom-6 right-6 bg-pink-600 text-white font-bold px-6 py-4 rounded-2xl shadow-2xl z-50 max-w-sm text-sm leading-relaxed border-2 border-white";
+            notice.innerHTML = `
+                <div class="flex items-start space-x-2.5">
+                    <span class="text-xl">🧾</span>
+                    <div>
+                        <p class="font-bold">주문 BILL이 복사되었으며 채팅으로 이동합니다!</p>
+                        <p class="text-xs text-pink-100 mt-1">@anora.cake_ 채팅창에 붙여넣기(Paste) 후 바로 보내주세요.</p>
+                    </div>
+                </div>
+            `;
+            document.body.appendChild(notice);
+            setTimeout(() => notice.remove(), 6000);
+
+            openInstagramChatDirectly();
+        }
+    </script>
+</body>
+</html>
